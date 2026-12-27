@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câmara Municipal Modelo (demonstração)</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9f8;--card:#fff;--tx:#14262b;--mut:#4d646a;--brand:#0d4f5c;--on:#fff;--ipe:#f2b705;--line:#cfdcda}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1d21;--card:#172a2f;--tx:#e8f0ef;--mut:#a5bcbf;--brand:#7fd0d8;--on:#0f1d21;--line:#2c454b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 'Public Sans',system-ui,sans-serif}
+.w{max-width:960px;margin:auto;padding:0 18px}
+header{background:var(--brand);color:var(--on);border-bottom:6px solid var(--ipe)}
+header p{margin:0;padding-top:18px;font-weight:800;font-size:1.4rem}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:12px 0}
+nav a{color:inherit;padding:6px 12px;text-decoration:none;border-radius:4px}
+nav a[aria-current]{background:var(--ipe);color:#14262b;font-weight:600}
+h1{font-size:2rem;line-height:1.15;margin:28px 0 14px}
+h2{font-size:1.25rem;margin:28px 0 8px}
+article,.item{border-top:1px solid var(--line);padding:14px 0}
+article h3,.item h3{margin:0;font-size:1.05rem}
+small,.mut{color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--brand);color:var(--on);display:grid;place-items:center;font-weight:800}
+input,select,textarea{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--tx)}
+label{display:block;margin:10px 0 4px;font-weight:600}
+button{font:inherit;font-weight:600;padding:9px 16px;border:0;border-radius:4px;background:var(--brand);color:var(--on);cursor:pointer;margin-top:10px}
+:focus-visible{outline:3px solid var(--ipe);outline-offset:2px}
+.ok{border-left:6px solid var(--ipe);margin-top:14px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding:18px 0;font-size:.9rem}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="w"><p>Câmara Municipal Modelo</p>
+<nav aria-label="Principal">
+<a href="#inicio">Notícias e agenda</a><a href="#vereadores">Vereadores</a><a href="#leis">Leis e documentos</a><a href="#ouvidoria">Ouvidoria e e-SIC</a>
+</nav></div></header>
+
+<main class="w">
+<section id="inicio">
+<h1>O que está acontecendo na Câmara</h1>
+<div class="cols">
+<div><h2>Notícias</h2><div id="news"></div></div>
+<div><h2>Agenda legislativa</h2><div id="agenda"></div></div>
+</div>
+</section>
+
+<section id="vereadores" hidden>
+<h1>Vereadores, legislatura 2025–2028</h1>
+<h2>Mesa Diretora</h2><div class="grid" id="mesa"></div>
+<h2>Demais vereadores</h2><div class="grid" id="demais"></div>
+</section>
+
+<section id="leis" hidden>
+<h1>Leis e documentos</h1>
+<label for="q">Buscar por número, assunto ou palavra</label>
+<input id="q" type="search" placeholder="Ex.: transporte">
+<label for="tipo">Tipo</label>
+<select id="tipo"><option value="">Todos</option><option>Lei</option><option>Decreto Legislativo</option><option>Resolução</option></select>
+<p class="mut" id="total" role="status"></p><div id="docs"></div>
+</section>
+
+<section id="ouvidoria" hidden>
+<h1>Ouvidoria e e-SIC</h1>
+<p>Use a Ouvidoria para elogios, sugestões, reclamações e denúncias. Use o e-SIC para pedir informações públicas (Lei 12.527/2011).</p>
+<div class="cols">
+<form id="f">
+<label for="canal">Tipo de manifestação</label>
+<select id="canal"><option>Pedido de informação (e-SIC)</option><option>Reclamação</option><option>Denúncia</option><option>Sugestão</option><option>Elogio</option></select>
+<label for="nome">Nome</label><input id="nome" required autocomplete="name">
+<label for="email">E-mail</label><input id="email" type="email" required autocomplete="email">
+<label for="msg">Mensagem</label><textarea id="msg" rows="5" required minlength="10"></textarea>
+<p><small>Demonstração: não informe dados reais. Nada é enviado a um servidor.</small></p>
+<button>Registrar manifestação</button>
+<div id="res" role="status"></div>
+</form>
+<form id="c">
+<label for="prot">Consultar protocolo</label><input id="prot" required placeholder="2026-000000">
+<button>Consultar</button><div id="st" role="status"></div>
+</form>
+</div>
+</section>
+</main>
+<footer class="w mut">Projeto de portfólio. Município, pessoas, notícias e documentos são fictícios.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const item=(t,s,x='')=>`<article><h3>${t}</h3><small>${s}</small><p>${x}</p></article>`;
+$('news').innerHTML=[
+['Orçamento de 2027 é aprovado em plenário','18/12/2026','Texto destina recursos a saúde, educação e manutenção de vias.'],
+['Audiência debate transporte escolar','10/12/2026','Pais e motoristas apresentaram propostas para a zona rural.'],
+['Câmara abre consulta sobre acessibilidade','02/12/2026','Moradores podem indicar prédios e calçadas com barreiras.']
+].map(n=>item(...n)).join('');
+$('agenda').innerHTML=[
+['Sessão ordinária','22/12/2026, 18h, Plenário','Última sessão do ano.'],
+['Reunião da Comissão de Justiça','03/02/2027, 9h, Sala 2',''],
+['Audiência pública sobre saneamento','11/02/2027, 19h, Plenário','Aberta à população.']
+].map(n=>item(...n)).join('');
+
+const v=[['Ana Ribeiro','Presidente'],['Carlos Menezes','Vice-presidente'],['Joana Prado','1ª Secretária'],['Paulo Nunes','2º Secretário'],['Beatriz Lima'],['Diego Farias'],['Marta Coelho'],['Rafael Souza'],['Luciana Alves']];
+const card=([n,c],i)=>`<div class="card"><div class="av" aria-hidden="true">${n.split(' ').map(p=>p[0]).join('')}</div><h3>${n}</h3><small>${c||'Vereança'} | Partido ${'ABC'[i%3]}</small></div>`;
+$('mesa').innerHTML=v.map(card).slice(0,4).join('');
+$('demais').innerHTML=v.map(card).slice(4).join('');
+
+const docs=[
+['Lei','Lei nº 1.240/2026','Orçamento anual do município para 2027'],
+['Lei','Lei nº 1.212/2026','Programa de transporte escolar rural'],
+['Lei','Lei nº 1.187/2025','Coleta seletiva de resíduos'],
+['Decreto Legislativo','Decreto Legislativo nº 31/2026','Título de cidadania honorária'],
+['Resolução','Resolução nº 08/2025','Funcionamento da Ouvidoria da Câmara']];
+
+// Gera um PDF simples de demonstração no navegador
+function pdf(d){
+ const esc=s=>s.replace(/[\\()]/g,'\\$&');
+ const lines=['CÂMARA MUNICIPAL MODELO',d[1],d[2],'','Documento fictício para demonstração.'];
+ const s='BT /F1 13 Tf 60 780 Td 20 TL '+lines.map(l=>`(${esc(l)}) Tj T*`).join(' ')+' ET';
+ const o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>',`<</Length ${s.length}>>\nstream\n${s}\nendstream`];
+ let out='%PDF-1.4\n';const pos=[];
+ o.forEach((b,i)=>{pos.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});
+ const x=out.length;
+ out+=`xref\n0 6\n0000000000 65535 f \n${pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+ return new Blob([Uint8Array.from(out,c=>c.charCodeAt(0))],{type:'application/pdf'});
+}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function busca(){
+ const r=docs.filter(d=>(!$('tipo').value||d[0]===$('tipo').value)&&norm(d.join(' ')).includes(norm($('q').value)));
+ $('total').textContent=r.length?`${r.length} documento(s)`:'Nada encontrado. Tente outra palavra ou escolha "Todos".';
+ $('docs').innerHTML=r.map(d=>`<div class="item"><h3>${d[1]}</h3><p>${d[2]}</p><button data-i="${docs.indexOf(d)}">Baixar PDF</button></div>`).join('');
+}
+$('q').oninput=$('tipo').onchange=busca;busca();
+$('docs').onclick=e=>{
+ const i=e.target.dataset.i;if(i===undefined)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(pdf(docs[i]));a.download=`documento-${+i+1}.pdf`;a.click();
+};
+
+// Protocolos ficam só na memória; em produção, use back-end e banco de dados
+const prot={};let seq=1;
+$('f').onsubmit=e=>{
+ e.preventDefault();
+ const n=`2026-${String(seq++).padStart(6,'0')}`,sic=$('canal').selectedIndex===0;
+ prot[n]={tipo:$('canal').value,prazo:sic?'até 20 dias, prorrogáveis por mais 10':'até 30 dias, prorrogáveis por mais 30'};
+ $('res').innerHTML=`<div class="card ok">Manifestação registrada. Protocolo <b>${n}</b>.<br>Prazo de resposta: ${prot[n].prazo}.</div>`;
+ e.target.reset();
+};
+$('c').onsubmit=e=>{
+ e.preventDefault();const p=prot[$('prot').value.trim()];
+ $('st').innerHTML=`<div class="card ok">${p?`${p.tipo}: recebido, em análise.`:'Protocolo não encontrado. Confira o número. Nesta demonstração, ele é apagado ao recarregar a página.'}</div>`;
+};
+
+function rota(){
+ const ids=['inicio','vereadores','leis','ouvidoria'];
+ const h=ids.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+ ids.forEach(i=>$(i).hidden=i!==h);
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+onhashchange=rota;rota();
+</script>
+</body>
+</html>
